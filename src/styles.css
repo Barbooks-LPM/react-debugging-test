@@ -83,6 +83,7 @@ body {
 
 .stats-bar {
   display: flex;
+  align-items: center;
   gap: 8px;
   font-size: 13px;
   color: var(--muted);
@@ -91,6 +92,35 @@ body {
 
 .stats-divider {
   opacity: 0.5;
+}
+
+.stats-clear-completed {
+  margin-left: auto;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, opacity 0.2s ease;
+}
+
+.stats-clear-completed:hover:not(:disabled) {
+  background: rgba(179, 64, 47, 0.08);
+  border-color: rgba(179, 64, 47, 0.25);
+}
+
+.stats-clear-completed:active:not(:disabled) {
+  background: rgba(179, 64, 47, 0.14);
+}
+
+.stats-clear-completed:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .task-list {

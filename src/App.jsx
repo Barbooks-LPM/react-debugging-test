@@ -12,30 +12,47 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [toastTask, setToastTask] = useState(null)
 
-  // Initial + search-driven load.
+  // handle search effects
   useEffect(() => {
+    let active = true;
+
     setLoading(true)
     fetchTasks(query).then((results) => {
+      if (!active) return;
       setTasks(results)
       setLoading(false)
     })
+
+    return () => {
+      active = false;
+    }
   }, [query])
 
+  // handle toast dismiss effects
+  useEffect(() => {
+    if (!toastTask) return;
+    const id = setTimeout(() => setToastTask(null), 4000)
+    return () => clearTimeout(id);
+  }, [toastTask])
+
   const toggleComplete = (id) => {
-    const task = tasks.find((t) => t.id === id)
-    task.completed = !task.completed
-    setTasks(tasks)
+    setTasks((prev) =>
+        prev.map((t) =>
+            t.id === id ? { ...t, completed: !t.completed } : t
+        )
+    )
   }
 
   const deleteTask = (id) => {
     setTasks((prev) => prev.filter((t) => t.id !== id))
   }
 
+  const clearCompleted = () => {
+    setTasks((prev) => prev.filter((t) => !t.completed))
+  }
+
   const showToast = (task) => {
-    setToastTask(task)
-    setTimeout(() => {
-      setToastTask(null)
-    }, 4000)
+    setToastTask(task);
   }
 
   const handleAddTask = async (title, tag) => {
@@ -46,7 +63,7 @@ export default function App() {
 
   const completedCount = useMemo(() => {
     return tasks.filter((t) => t.completed).length
-  }, [])
+  }, [tasks])
 
   return (
     <div className="app">
@@ -55,9 +72,14 @@ export default function App() {
         <p className="subtitle">A tiny task manager — and your 1 hour test bed.</p>
       </header>
 
-      <SearchBar value={query} onChange={setQuery} />
+      <SearchBar initialValue={query} onChange={setQuery} />
       <AddTaskForm onAdd={handleAddTask} />
-      <StatsBar total={tasks.length} completed={completedCount} loading={loading} />
+      <StatsBar
+        total={tasks.length}
+        completed={completedCount}
+        loading={loading}
+        onClearCompleted={clearCompleted}
+      />
 
       <TaskList
         tasks={tasks}
@@ -65,7 +87,6 @@ export default function App() {
         onDelete={deleteTask}
         loading={loading}
       />
-
       {toastTask && <Toast task={toastTask} onDismiss={() => setToastTask(null)} />}
     </div>
   )
