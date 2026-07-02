@@ -39,6 +39,10 @@ export default function App() {
     setTasks((prev) => prev.filter((t) => t.id !== id))
   }
 
+  const clearCompleted = () => {
+    setTasks((prev) => prev.filter((t) => !t.completed))
+  }
+
   useEffect(() => {
     if (!toastTask) return
     const timeout = setTimeout(() => setToastTask(null), 4000)
@@ -64,7 +68,12 @@ export default function App() {
 
       <SearchBar value={query} onChange={setQuery} />
       <AddTaskForm onAdd={handleAddTask} />
-      <StatsBar total={tasks.length} completed={completedCount} loading={loading} />
+      <StatsBar
+        total={tasks.length}
+        completed={completedCount}
+        loading={loading}
+        onClearCompleted={clearCompleted}
+      />
 
       <TaskList
         tasks={tasks}
