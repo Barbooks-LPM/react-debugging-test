@@ -14,39 +14,46 @@ export default function App() {
 
   // Initial + search-driven load.
   useEffect(() => {
+    let ignore = false
     setLoading(true)
     fetchTasks(query).then((results) => {
-      setTasks(results)
-      setLoading(false)
+      if (!ignore) {
+        setTasks(results)
+        setLoading(false)
+      }
     })
+    return () => {
+      ignore = true
+    }
   }, [query])
 
   const toggleComplete = (id) => {
-    const task = tasks.find((t) => t.id === id)
-    task.completed = !task.completed
-    setTasks(tasks)
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === id ? { ...t, completed: !t.completed } : t
+      )
+    )
   }
 
   const deleteTask = (id) => {
     setTasks((prev) => prev.filter((t) => t.id !== id))
   }
 
-  const showToast = (task) => {
-    setToastTask(task)
-    setTimeout(() => {
-      setToastTask(null)
-    }, 4000)
-  }
+  useEffect(() => {
+    if (!toastTask) return
+    const timeout = setTimeout(() => setToastTask(null), 4000)
+    return () => clearTimeout(timeout)
+  }, [toastTask])
 
   const handleAddTask = async (title, tag) => {
     const newTask = await createTask(title, tag)
     setTasks((prev) => [...prev, newTask])
-    showToast(newTask)
+    setToastTask(newTask)
   }
 
   const completedCount = useMemo(() => {
     return tasks.filter((t) => t.completed).length
-  }, [])
+  }, [tasks])
 
   return (
     <div className="app">
